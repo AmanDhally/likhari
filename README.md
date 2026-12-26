@@ -22,6 +22,7 @@ Print at 100% ("Actual size"), then check the 50 mm ruler at the foot of the pag
 - **Text** tab: letters your verse on the page in a font for the script, as a finished piece, pale letters to trace, or small words above each row. It also finds the largest nib that fits. For broad nibs, "Written with my nib and pen angle" finds the centre line of each letter (`centreLines` in `engine.js`) and sweeps your nib along it. Otherwise the thick and thin strokes come from the font.
 - **Stroke drills** layout: model strokes drawn from your nib width, pen angle and slant (`STROKES` in `engine.js`).
 - **Title and name rows** (Text tab): `endRows` in `engine.js`. **Borders** (Look tab): `BORDERS` and `border` in `engine.js`.
+- **Centre the piece on the page** (Text tab): for the layouts in `FLOWING` in `engine.js`; other layouts keep their fixed shape.
 - **Save picture**: the piece without guidelines, as a PNG (`toPicture` in `engine.js`).
 - **Under-sheet** (Look tab): heavy black lines for a light box, without the footer.
 - **Margin style** (Script tab): even, frame, book pages or binding (`MARGINS` in `engine.js`).

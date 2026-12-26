@@ -61,7 +61,7 @@
   const defaults = () => ({
     v: 4, shape: null, shapeName: '',
     paper: 'A4', landscape: false, customW: 200, customH: 200, margin: 15, align: 'center', width: 100, layout: 'full',
-    midline: false, ladder: true, axis: false, showPen: true, penRows: false, under: false, margins: 'even', text: '', textKeep: true, textAs: 'ink', guides: true, textAlign: 'center', textLean: true, penLetters: true, font: 'auto', cInk: '#1d1d24', pieceTitle: '', titleSize: 1.6, pieceBy: '', bySize: 0.6, border: 'none', borderSize: 8, cBorder: '#8c2f1b', cBorder2: '#c9a24a', textWidth: 100, heading: false, headTitle: '', headDate: '', headNo: '', weight: 0.15, strength: 100,
+    midline: false, ladder: true, axis: false, showPen: true, penRows: false, under: false, margins: 'even', text: '', textKeep: true, textAs: 'ink', guides: true, textAlign: 'center', textLean: true, penLetters: true, centreUp: true, font: 'auto', cInk: '#1d1d24', pieceTitle: '', titleSize: 1.6, pieceBy: '', bySize: 0.6, border: 'none', borderSize: 8, cBorder: '#8c2f1b', cBorder2: '#c9a24a', textWidth: 100, heading: false, headTitle: '', headDate: '', headNo: '', weight: 0.15, strength: 100,
     cMain: PALETTES.Indigo[0], cLine: PALETTES.Indigo[1], cSlant: PALETTES.Indigo[2], ...preset('italic'),
   });
   let s = defaults();
@@ -78,6 +78,7 @@
     if (r.slant < 0) r.slant = -r.slant;
     // sheets saved before lettering was drawn on the page keep the look they had
     if (saved.penLetters === undefined) r.penLetters = false;
+    if (saved.centreUp === undefined) r.centreUp = false;
     if (!saved.textAs) r.textAs = saved.textCue === false ? 'none' : 'cue';
     // Settings can come from a backup file, so nothing is trusted: wrong types, colours and names go back to the start value.
     const start = { ...defaults(), ...preset(saved.sheet) };
@@ -103,6 +104,7 @@
   s = restore(read(KEY)) || s;
   if (!(read(KEY) || {}).textAs) s.textAs = 'ink'; // the page you left open moves to the new views
   if ((read(KEY) || {}).penLetters === undefined) s.penLetters = true;
+  if ((read(KEY) || {}).centreUp === undefined) s.centreUp = true;
   // version 4: Italic starts at 83 again. Move the open page if it still has the old 45; saved sheets are left alone.
   if ((read(KEY) || {}).v < 4 && s.sheet === 'italic' && s.slant === 45) s.slant = 83;
   const list = (key) => { const v = read(key); return Array.isArray(v) ? v : []; };
@@ -464,7 +466,7 @@
 
   function render() {
     const d = A.SHEETS[s.sheet], script = kind() === 'script', indic = d.main === 1;
-    const show = { custom: s.paper === 'Custom', rows: kind() !== 'fill', fill: kind() === 'fill', script, broad: d.nib === 'broad', pen: d.nib === 'broad' && s.showPen, heading: s.heading, under: s.under, letters: s.textAs === 'ink' || s.textAs === 'trace', nibbed: d.nib === 'broad' && !d.rtl, leans: s.showSlant && !HOME[s.sheet], slantable: s.sheet !== 'grid' && s.sheet !== 'dots' };
+    const show = { custom: s.paper === 'Custom', rows: kind() !== 'fill', fill: kind() === 'fill', script, broad: d.nib === 'broad', pen: d.nib === 'broad' && s.showPen, heading: s.heading, under: s.under, letters: s.textAs === 'ink' || s.textAs === 'trace', centres: A.FLOWING.includes(s.layout), nibbed: d.nib === 'broad' && !d.rtl, leans: s.showSlant && !HOME[s.sheet], slantable: s.sheet !== 'grid' && s.sheet !== 'dots' };
     document.querySelectorAll('[data-show]').forEach((e) => { e.hidden = !show[e.dataset.show]; });
     document.querySelectorAll('[data-hide]').forEach((e) => { e.hidden = show[e.dataset.hide]; });
     $('#slantBody').hidden = !s.showSlant;

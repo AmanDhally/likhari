@@ -1153,6 +1153,29 @@
     }
   }
 
+  // Layouts whose rows simply run down the page, so the piece can move up or down as one.
+  const FLOWING = ['full', 'couplet', 'quote', 'stair', 'title', 'columns', 'columns3', 'ghazal', 'stanza', 'pyramid', 'funnel', 'bigsmall', 'arch', 'wave', 'hill', 'valley', 'scurve', 'ripple'];
+  // Leave out the empty rows below the verse, bring the name up under it, and centre the whole piece on the page.
+  function centrePiece(laid, fit) {
+    const { s, b, m, ends, extra } = laid;
+    if (!s.centreUp || !fit || !fit.used || !drawsLetters(s) || !FLOWING.includes(s.layout) || extra.length) return;
+    const span = (r) => {
+      const h = m.H * r.scale;
+      if (!r.path) return [r.y, r.y + h];
+      const ys = frames(r.path).flatMap((q) => [lift(q, h / 2)[1], lift(q, -h / 2)[1]]);
+      return [Math.min(...ys), Math.max(...ys)];
+    };
+    const verse = new Set(fit.lines.filter((l) => l.row).map((l) => l.r));
+    if (!verse.size) return; // every word is too long for these rows
+    const foot = Math.max(...[...verse].map((r) => span(r)[1]));
+    laid.rows = laid.rows.filter((r) => verse.has(r) || span(r)[0] < foot - 0.01);
+    const name = ends.find((e) => e.role === 'by');
+    if (name) name.r.y = Math.min(name.r.y, Math.max(...laid.rows.map((r) => span(r)[1])) + Math.max(s.gap, 3));
+    const all = [...laid.rows, ...ends.map((e) => e.r)], spans = all.map(span);
+    const top = Math.min(...spans.map((q) => q[0])), dy = b.y + (b.h - (Math.max(...spans.map((q) => q[1])) - top)) / 2 - top;
+    for (const r of all) if (r.path) r.path = r.path.map(([x, y]) => [x, y + dy]); else r.y += dy;
+  }
+
   // The PDF font only has Latin letters. Other scripts are drawn as outlines by a tracer the page supplies.
   let tracer = null;
   function words(out, x, y, t, size, room, color) {
@@ -1192,6 +1215,8 @@
     const thin = { c: s.cLine, w: s.weight }, strong = { c: s.cMain, w: s.weight * 1.8 };
     const slant = { c: s.cSlant, w: s.weight * 0.8 };
     let rows = [];
+    const fit = placeWords(laid);
+    centrePiece(laid, fit);
 
     if (d.kind === 'fill') {
       const n = Math.floor(b.w / s.size + 1e-6), k = Math.floor(b.h / s.size + 1e-6);
@@ -1313,7 +1338,7 @@
         }
       }
     }
-    const set = s.layout === 'drills' ? strokeSet(s.sheet) : [], fit = placeWords(laid), framed = hasBorder(s);
+    const set = s.layout === 'drills' ? strokeSet(s.sheet) : [], framed = hasBorder(s);
     const letters = fit && drawsLetters(s);
     const bare = letters && fit.lines.length > 0 && s.guides === false && !s.under;
     if (bare) out.length = 0; // the finished piece on its own, without any guidelines
@@ -1549,6 +1574,6 @@
   }
 
   const groupOf = (id) => SHAPES[id] || id === 'custom' ? 'shapes' : CURVES.includes(id) ? 'curves' : 'pages';
-  const api = { PAPERS, SHEETS, LAYOUTS, MARGINS, groupOf, marginThumb, BORDERS, borderThumb, toPicture, centreLines, fitText: (s) => placeWords(plan(s)), setMeasurer: (fn) => { measurer = fn; }, setLetterer: (fn) => { letterer = fn; }, trace, setTracer: (fn) => { tracer = fn; }, build, toSVG, toPDF, thumb, logoSVG, pageSize, metrics };
+  const api = { PAPERS, SHEETS, LAYOUTS, MARGINS, groupOf, marginThumb, BORDERS, FLOWING, borderThumb, toPicture, centreLines, fitText: (s) => placeWords(plan(s)), setMeasurer: (fn) => { measurer = fn; }, setLetterer: (fn) => { letterer = fn; }, trace, setTracer: (fn) => { tracer = fn; }, build, toSVG, toPDF, thumb, logoSVG, pageSize, metrics };
   if (typeof module !== 'undefined') module.exports = api; else root.Likhari = api;
 })(typeof window !== 'undefined' ? window : globalThis);
