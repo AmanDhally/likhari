@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Likhari ਲਿਖ਼ਾਰੀ: calligraphy guideline sheets</title>
+<meta name="description" content="Make calligraphy guideline sheets and see your verse in Punjabi, Hindi, Urdu or English lettering, written with your own nib. Free, and nothing you type leaves your device.">
+<meta property="og:title" content="Likhari ਲਿਖ਼ਾਰੀ: calligraphy guideline sheets">
+<meta property="og:description" content="Guideline sheets and finished-piece previews for Punjabi, Hindi, Urdu and English calligraphy. Created by the.sardaarji.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<form id="controls" autocomplete="off">
+  <header>
+    <span id="logo"></span>
+    <div><h1>Likhari <span lang="pa">ਲਿਖ਼ਾਰੀ</span></h1><p>Calligraphy guideline sheets</p></div>
+    <button type="button" id="helpOpen">How to use</button>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Settings">
+    <button type="button" role="tab" id="tab-script" aria-controls="panel-script">Script</button>
+    <button type="button" role="tab" id="tab-layout" aria-controls="panel-layout">Layout</button>
+    <button type="button" role="tab" id="tab-text" aria-controls="panel-text">Text</button>
+    <button type="button" role="tab" id="tab-lettering" aria-controls="panel-lettering">Lettering</button>
+    <button type="button" role="tab" id="tab-look" aria-controls="panel-look">Look</button>
+    <button type="button" role="tab" id="tab-saved" aria-controls="panel-saved">Saved</button>
+  </div>
+
+  <div class="panels">
+  <section role="tabpanel" id="panel-script" aria-labelledby="tab-script">
+    <div id="sheets">
+      <fieldset><legend>Script</legend><div class="tiles" id="sheets-script"></div></fieldset>
+      <fieldset><legend>Plain paper</legend><div class="tiles four" id="sheets-plain"></div></fieldset>
+    </div>
+    <fieldset>
+      <legend>Paper size</legend>
+      <div class="row">
+        <label>Size <select name="paper"></select></label>
+        <label data-hide="custom">Orientation
+          <select name="landscape"><option value="false">Portrait</option><option value="true">Landscape</option></select></label>
+        <label>Margin (mm) <input type="number" name="margin" min="5" max="60" step="1"></label>
+      </div>
+      <div class="row" data-show="custom">
+        <label>Width (mm) <input type="number" name="customW" min="80" max="1200" step="1"></label>
+        <label>Height (mm) <input type="number" name="customH" min="80" max="1200" step="1"></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Margin style</legend>
+      <div class="thumbs" id="margins"></div>
+      <p class="hint" id="marginHint"></p>
+    </fieldset>
+  </section>
+
+  <section role="tabpanel" id="panel-layout" aria-labelledby="tab-layout">
+    <fieldset>
+      <legend>Alignment</legend>
+      <div class="thumbs" id="aligns"></div>
+      <label class="range">Writing width <output id="widthOut"></output>
+        <input type="range" name="width" min="40" max="100" step="5"></label>
+      <label class="check"><input type="checkbox" name="axis"> Centre line for formatting</label>
+    </fieldset>
+    <p class="hint" data-show="fill">This paper fills the whole writing area, so it has no layouts. Pick a script or ruled lines to use them.</p>
+    <fieldset data-show="rows">
+      <legend>Layout</legend>
+      <div id="layouts">
+        <details name="layout-group"><summary>Page</summary><div class="thumbs" id="layouts-pages"></div></details>
+        <details name="layout-group"><summary>Curved text</summary><div class="thumbs" id="layouts-curves"></div></details>
+        <details name="layout-group"><summary>Calligrams and your own shape</summary><div class="thumbs" id="layouts-shapes"></div>
+      <div id="shapeBox">
+        <h2>Use your own shape</h2>
+        <p class="hint">Choose a solid dark shape on a plain light background, or drop the file here. It stays on your computer.</p>
+        <div class="chips">
+          <button type="button" id="shapePick">Upload picture</button>
+          <button type="button" id="shapeRemove">Remove</button>
+        </div>
+        <input type="file" id="shapeFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+        <p class="hint" id="shapeNote" role="status"></p>
+        <div id="shapeTools">
+          <label class="range">Detail: less to more <input type="range" id="shapeLevel" min="5" max="95" step="5" value="50"></label>
+          <label class="check"><input type="checkbox" id="shapeFill"> Fill the holes inside</label>
+          <label class="check"><input type="checkbox" id="shapeInvert"> My shape is lighter than the background</label>
+        </div>
+      </div>
+      </details>
+      </div>
+    </fieldset>
+  </section>
+
+  <section role="tabpanel" id="panel-text" aria-labelledby="tab-text">
+    <fieldset>
+      <legend>My text</legend>
+      <p class="hint">Type or paste your verse. Likhari letters it on the page and works out which nib fills it.</p>
+      <textarea name="text" rows="6" maxlength="4000" dir="auto" aria-label="Your text"></textarea>
+      <label class="check"><input type="checkbox" name="textKeep"> Keep my line breaks</label>
+      <div class="row"><label>Title above, in large letters <input type="text" name="pieceTitle" maxlength="80" dir="auto"></label></div>
+      <label class="range">Title size <output id="titleOut"></output>
+        <input type="range" name="titleSize" min="1" max="3" step="0.1"></label>
+      <p class="hint" id="titleNote"></p>
+      <div class="row"><label>Poet or source below, in small letters <input type="text" name="pieceBy" maxlength="80" dir="auto"></label></div>
+      <label class="range">Name size <output id="byOut"></output>
+        <input type="range" name="bySize" min="0.3" max="1" step="0.05"></label>
+      <p class="hint" id="byNote"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Show it as</legend>
+      <div class="chips" id="textAs"></div>
+      <div data-show="letters">
+        <label class="check" data-hide="under"><input type="checkbox" name="guides"> Show the guidelines too</label>
+        <label class="check" data-show="nibbed"><input type="checkbox" name="penLetters"> Written with my nib and pen angle</label>
+        <label class="check" data-show="leans"><input type="checkbox" name="textLean"> Lean the letters to my slant</label>
+        <h2>Line up the words</h2>
+        <div class="chips" id="textAlign"></div>
+        <div class="row">
+          <label class="grow">Lettering font <select name="font"></select></label>
+          <label>Ink <input type="color" name="cInk"></label>
+        </div>
+        <p class="hint warn" id="fontFail" role="status"></p>
+        <div class="chips"><button type="button" id="fontPick"></button><button type="button" id="fontRemove">Remove my font</button></div>
+        <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
+        <p class="hint" id="fontNote" role="status"></p>
+        <p class="hint" id="strokeHint"></p>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Letter width</legend>
+      <label class="range">Narrow to wide <output id="textWidthOut"></output>
+        <input type="range" name="textWidth" min="60" max="160" step="5"></label>
+      <p class="hint">Write one line, compare it with the page, then move this slider to match your hand.</p>
+    </fieldset>
+    <fieldset id="fitBox">
+      <legend>Result</legend>
+      <p id="fitNote" role="status"></p>
+      <div class="chips"><button type="button" id="fitUse"></button></div>
+    </fieldset>
+  </section>
+
+  <section role="tabpanel" id="panel-lettering" aria-labelledby="tab-lettering">
+    <fieldset>
+      <legend>Size</legend>
+      <div class="chips" id="nibs" data-show="broad"></div>
+      <div class="row">
+        <label><span id="sizeLabel"></span> <input type="number" name="size" min="0.5" max="50" step="0.1"></label>
+        <label data-show="rows">Row gap (mm) <input type="number" name="gap" min="0" max="60" step="0.5"></label>
+      </div>
+      <div class="chips" data-show="broad"><button type="button" id="nibOwn"></button></div>
+    </fieldset>
+    <fieldset data-show="script">
+      <legend>Letter heights</legend>
+      <p class="hint" id="zoneHint"></p>
+      <div class="row">
+        <label><span id="z0"></span> <input type="number" name="zone0" min="0" max="15" step="0.5"></label>
+        <label><span id="z1"></span> <input type="number" name="zone1" min="1" max="15" step="0.5"></label>
+        <label><span id="z2"></span> <input type="number" name="zone2" min="0" max="15" step="0.5"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="midline"> Middle line in the letter body</label>
+      <label class="check" data-show="broad"><input type="checkbox" name="ladder"> Nib-width ladder with numbers</label>
+    </fieldset>
+    <fieldset data-show="broad">
+      <legend>Pen angle</legend>
+      <div class="row"><label>Pen angle (°) <input type="number" name="penAngle" min="-90" max="90" step="1"></label><span></span></div>
+      <label class="check"><input type="checkbox" name="showPen"> Pen-angle mark beside the first row</label>
+      <div data-show="pen">
+        <p class="hint" id="penHint"></p>
+      </div>
+      <label class="check"><input type="checkbox" name="penRows"> Small angle marks along every row</label>
+    </fieldset>
+    <fieldset data-show="slantable">
+      <legend>Slant</legend>
+      <label class="check" data-show="rows"><input type="checkbox" name="showSlant"> Show slant lines</label>
+      <div id="slantBody">
+        <div class="chips" id="slants"></div>
+        <div class="row">
+          <label>Angle from baseline (°) <input type="number" name="slant" min="30" max="90" step="1"></label>
+          <label data-show="rows">Spacing (mm) <input type="number" name="slantStep" min="2" max="50" step="1"></label>
+        </div>
+        <p class="hint">90 is upright. Smaller angles lean further to the right.</p>
+        <p class="hint warn" id="thinHint" role="status"></p>
+      </div>
+    </fieldset>
+  </section>
+
+  <section role="tabpanel" id="panel-look" aria-labelledby="tab-look">
+    <fieldset>
+      <legend>Border</legend>
+      <div class="thumbs" id="borders"></div>
+      <div id="borderBody">
+        <label class="range">Border width <output id="borderOut"></output>
+          <input type="range" name="borderSize" min="4" max="14" step="1"></label>
+        <div class="row" data-hide="under">
+          <label>Border colour <input type="color" name="cBorder"></label>
+          <label>Second colour <input type="color" name="cBorder2"></label>
+        </div>
+        <p class="hint">The writing area moves in to make room, so fewer words fit.</p>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Under-sheet</legend>
+      <label class="check"><input type="checkbox" name="under"> Heavy black lines to place under good paper</label>
+      <p class="hint">For a light box or thin paper. The rows stay exactly where they are. The heading, credit, QR code and ruler are left off, so print at 100%.</p>
+    </fieldset>
+    <fieldset data-hide="under">
+      <legend>Line colour</legend>
+      <div class="tiles" id="palettes"></div>
+      <div class="row">
+        <label>Main line <input type="color" name="cMain"></label>
+        <label>Other lines <input type="color" name="cLine"></label>
+        <label>Slant <input type="color" name="cSlant"></label>
+      </div>
+    </fieldset>
+    <fieldset data-hide="under">
+      <legend>Line strength</legend>
+      <div class="chips" id="strengths"></div>
+      <label class="range">Strength <output id="strengthOut"></output>
+        <input type="range" name="strength" min="10" max="100" step="5"></label>
+      <label class="range">Line weight <output id="weightOut"></output>
+        <input type="range" name="weight" min="0.05" max="0.4" step="0.05"></label>
+      <p class="hint" id="faintHint">Very faint lines can disappear on some printers. Print one page to check. If they do, raise the strength a little.</p>
+    </fieldset>
+    <fieldset data-hide="under">
+      <legend>Heading</legend>
+      <label class="check"><input type="checkbox" name="heading"> Title, date and sheet number at the top</label>
+      <div data-show="heading">
+        <div class="row"><label>Title <input type="text" name="headTitle" maxlength="60"></label></div>
+        <div class="row">
+          <label>Date <input type="text" name="headDate" maxlength="30"></label>
+          <label>Sheet no. <input type="text" name="headNo" maxlength="12"></label>
+        </div>
+        <p class="hint">Leave a box empty to get a blank line you can fill in by hand.</p>
+      </div>
+    </fieldset>
+  </section>
+
+  <section role="tabpanel" id="panel-saved" aria-labelledby="tab-saved">
+    <fieldset>
+      <legend>Save this sheet</legend>
+      <div class="row">
+        <label>Name <input type="text" id="sheetName" maxlength="50" placeholder="Punjabi 2.4 mm ghazal"></label>
+        <button type="button" id="sheetSave">Save</button>
+      </div>
+      <p class="hint" id="sheetNote" role="status"></p>
+    </fieldset>
+    <fieldset>
+      <legend>My sheets</legend>
+      <p class="hint" id="savedEmpty">Nothing saved yet. Set up a sheet, give it a name and press Save.</p>
+      <ul id="saved"></ul>
+    </fieldset>
+    <fieldset>
+      <legend>Backup</legend>
+      <p class="hint">Your sheets live only in this browser. Keep a copy in a file, or use the file to move them to another device. Your own font is not included.</p>
+      <div class="chips"><button type="button" id="backSave">Save a backup file</button><button type="button" id="backOpen">Bring back from a file</button></div>
+      <input type="file" id="backFile" accept=".json,application/json" hidden>
+      <p class="hint" id="backNote" role="status"></p>
+    </fieldset>
+    <fieldset>
+      <legend>Start again</legend>
+      <p class="hint">Puts every setting back to the start. Your saved sheets and nibs are kept.</p>
+      <div class="chips"><button type="button" id="reset">Reset all settings</button></div>
+    </fieldset>
+  </section>
+  </div>
+</form>
+
+<main>
+  <div class="toolbar">
+    <div class="now"><strong id="summary"></strong><p id="status" role="status"></p></div>
+    <div class="zoom" role="group" aria-label="Preview size">
+      <button type="button" id="zoomFit" aria-pressed="true">Fit page</button>
+      <button type="button" id="zoomIn" aria-pressed="false">Zoom in</button>
+    </div>
+    <button type="button" id="picture">Save picture</button>
+    <button type="button" id="download">Download PDF</button>
+  </div>
+  <div id="preview" tabindex="0" aria-label="Page preview"></div>
+  <p class="credit">Created by <a href="https://www.instagram.com/the.sardaarji" target="_blank" rel="noopener">the.sardaarji</a></p>
+</main>
+<dialog id="shot" aria-labelledby="shotTitle">
+  <h1 id="shotTitle">Save as a picture</h1>
+  <img id="shotView" alt="Preview of your picture">
+  <div class="chips" id="shotShapes"></div>
+  <div class="row"><label>Paper colour <input type="color" id="shotPaper" value="#fbf6ea"></label><label class="check"><input type="checkbox" id="shotCredit" checked> Add the.sardaarji at the foot</label></div>
+  <p class="hint" id="shotNote" role="status"></p>
+  <form method="dialog"><button type="button" id="shotSave">Save picture</button><button type="button" id="shotShare" hidden>Share</button><button>Close</button></form>
+</dialog>
+<dialog id="help" aria-labelledby="helpTitle">
+  <h1 id="helpTitle">How to use Likhari</h1>
+  <h3>Make a sheet</h3>
+  <ol>
+    <li>Pick a script, or plain ruled, grid, dot or slant paper.</li>
+    <li>Pick the paper size you will print on.</li>
+    <li>Set the nib width to match your real nib. Press a nib button or type a size. For Copperplate and Spencerian, set the x-height instead.</li>
+    <li>Set the pen angle you use. If your nib edge leans the other way, use a minus angle.</li>
+    <li>Pick a layout and colours, then press Download PDF.</li>
+    <li>To keep a setup, open the Saved tab, type a name and press Save. Saved sheets stay in this browser on this computer.</li>
+  </ol>
+  <h3>Practise strokes</h3>
+  <p>In the Layout tab, open Page and pick Stroke drills. Each row starts with a solid model, then pale copies to trace, then space for your own. The models follow your nib width, pen angle and slant.</p>
+  <h3>Plan a finished piece</h3>
+  <ol>
+    <li>In the Text tab, paste your verse. It appears on the page in a lettering font for your script. Pick the suggested nib, or try another layout.</li>
+    <li>Untick Show the guidelines too for the finished look, or pick Pale, to trace, for letters you can write over.</li>
+    <li>Tick Written with my nib and pen angle to see the thick and thin strokes your own nib would make. This works for every broad-nib script except Urdu.</li>
+    <li>In the Script tab, pick a margin style: extra room below for a frame, a book page, or space for binding.</li>
+    <li>In the Look tab, tick Under-sheet and print. Put it under your good paper on a light box, so no lines are left on the finished work.</li>
+  </ol>
+  <p>Add a large title and a small line for the poet in the Text tab, and a border in the Look tab. Save picture gives you an image without guidelines, ready for Instagram.</p>
+  <h3>Use your own shape</h3>
+  <ol>
+    <li>Find or draw a solid black shape on a white background. A PNG with a transparent background also works.</li>
+    <li>In the Layout tab, open Calligrams and your own shape, then press Upload picture. The guidelines fill the shape.</li>
+    <li>If parts are missing, move the detail slider towards more. If shadows or specks appear, move it towards less.</li>
+    <li>If you uploaded an outline drawing, tick Fill the holes inside.</li>
+    <li>If the background fills instead of the shape, tick or untick My shape is lighter than the background.</li>
+    <li>If too few rows fit, use a smaller nib (1 to 1.5 mm on A4) or larger paper.</li>
+  </ol>
+  <p>Bold, simple shapes work best. Photos and thin lines usually do not.</p>
+  <h3>Print</h3>
+  <ol>
+    <li>In the print window, choose Actual size or 100%, not Fit to page.</li>
+    <li>Measure the small ruler at the foot of the page. It should be exactly 50 mm.</li>
+  </ol>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
