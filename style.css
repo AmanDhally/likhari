@@ -132,4 +132,4 @@ dialog button { padding: 8px 18px; margin-top: 18px; }
 #shot form { display: flex; gap: 8px; }
 #shotSave { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
 #shotSave:disabled { opacity: .45; }
-@media (max-width: 480px) { header { padding: 14px 16px 10px; } .tabs { padding: 0 6px; overflow-x: auto; } .tabs button { padding: 10px 7px; font-size: 13px; } .toolbar button { padding: 10px 10px; font-size: 13px; } }
+@media (max-width: 480px) { header { padding: 14px 16px 10px; } .tabs { padding: 0 6px; overflow: auto hidden; } .tabs button { padding: 10px 7px; font-size: 13px; } .toolbar button { padding: 10px 10px; font-size: 13px; } .toolbar { gap: 10px; } .zoom { flex-basis: 100%; order: 1; } .zoom button, #picture, #download { flex: 1; } }
