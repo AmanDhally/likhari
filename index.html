@@ -185,15 +185,21 @@
   <section role="tabpanel" id="panel-look" aria-labelledby="tab-look">
     <fieldset>
       <legend>Border</legend>
-      <div class="thumbs" id="borders"></div>
+      <div id="borders"></div>
       <div id="borderBody">
         <label class="range">Border width <output id="borderOut"></output>
-          <input type="range" name="borderSize" min="4" max="14" step="1"></label>
-        <div class="row" data-hide="under">
-          <label>Border colour <input type="color" name="cBorder"></label>
-          <label>Second colour <input type="color" name="cBorder2"></label>
+          <input type="range" name="borderSize" min="4" max="24" step="1"></label>
+        <div data-hide="under">
+          <div data-ornate><h2>Border colours</h2><div class="chips" id="borderSets"></div></div>
+          <div class="row">
+            <label>Lines <input type="color" name="cBorder"></label>
+            <label>Main <input type="color" name="cBorder2"></label>
+            <label data-ornate>Accent <input type="color" name="cBorder3"></label>
+            <label data-ornate>Leaves <input type="color" name="cBorder4"></label>
+            <label data-ornate>Panels <input type="color" name="cBorder5"></label>
+          </div>
         </div>
-        <p class="hint">The writing area moves in to make room, so fewer words fit.</p>
+        <p class="hint">The writing area moves in to make room, so fewer words fit. Arches need the most room.</p>
       </div>
     </fieldset>
     <fieldset>
@@ -324,6 +330,7 @@
   </ol>
   <form method="dialog"><button>Close</button></form>
 </dialog>
+<script src="borders.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
 </body>

@@ -2,6 +2,7 @@
    Plain script, no dependencies. Also loadable from Node for tests. */
 (function (root) {
   'use strict';
+  const ORNATE = typeof module !== 'undefined' ? require('./borders.js') : root.LikhariBorders;
 
   const PAPERS = {
     A3: [297, 420], A4: [210, 297], A5: [148, 210],
@@ -338,14 +339,46 @@
   }
 
   // Decorative borders follow the margins; the writing area moves in to make room.
-  const BORDERS = { none: 'None', rules: 'Double rule', diamonds: 'Nib diamonds', ribbon: 'Ribbon', vine: 'Vine', phulkari: 'Phulkari', corners: 'Corners' };
+  const BORDERS = { none: 'None', rules: 'Double rule', diamonds: 'Nib diamonds', ribbon: 'Ribbon', vine: 'Vine', phulkari: 'Phulkari', corners: 'Corners', ...Object.fromEntries(Object.entries(ORNATE.list).map(([id, b]) => [id, b.name])) };
+  const borderColours = (s) => [s.cBorder, s.cBorder2, s.cBorder3 || s.cBorder2, s.cBorder4 || s.cBorder, s.cBorder5 || s.cBorder2];
   const hasBorder = (s) => !!BORDERS[s.border] && s.border !== 'none';
-  const bandOf = (s, p) => Math.min(s.borderSize || 8, Math.min(p.w, p.h) * 0.09);
-  const inset = (s, p) => (hasBorder(s) ? bandOf(s, p) + Math.min(5, p.w * 0.03) : 0);
+  const bandOf = (s, p) => Math.min(s.borderSize || 8, Math.min(p.w, p.h) * (ORNATE.list[s.border] ? 0.12 : 0.09));
+  // Room a border takes from the writing area: at each side, the top and the foot.
+  function inset(s, p, e) {
+    if (!hasBorder(s)) return null;
+    const o = ORNATE.list[s.border], w = p.w - e.l - e.r, h = p.h - e.t - e.b - (s.heading ? HEADING : 0);
+    if (!o) { const i = bandOf(s, p) + Math.min(5, p.w * 0.03); return { x: i, t: i, b: i }; }
+    const f = ornateFor(s, w, h, bandOf(s, p));
+    return f ? f.room : null;
+  }
+
+  // An ornate border drawn at the origin, with the clear space measured from the drawing itself.
+  // On short pages the band gets thinner until at least 45% of the height is left to write in.
+  const ornates = new Map();
+  function ornateFor(s, w, h, band) {
+    if (w < 20 || h < 20) return null; // no room for a border and any writing
+    const colours = borderColours(s), key = JSON.stringify([s.border, w, h, band, colours]);
+    if (ornates.has(key)) return ornates.get(key);
+    const o = ORNATE.list[s.border], pad = Math.min(1.5, h * 0.02);
+    let res = null;
+    for (let B = band, n = 0; n < 8; n++, B *= 0.78) {
+      const prims = [], room = o.room(w, h, B), pts = [];
+      ORNATE.draw(prims, s.border, 0, 0, w, h, B, colours);
+      for (const p of prims) { const e = (p.w || 0) / 2 + pad; for (const [x, y] of p.t === 'glyphs' ? p.loops.flat() : p.pts) pts.push([x, y, e]); }
+      let x = Math.min(room.x, w * 0.2), t = 0, b = 0;
+      for (const [u, v, e] of pts) if (v > h * 0.35 && v < h * 0.65) x = Math.max(x, Math.min(u, w - u) + e);
+      for (const [u, v, e] of pts) if (u > x - e && u < w - x + e) { if (v < h / 2) t = Math.max(t, v + e); else b = Math.max(b, h - v + e); }
+      res = { prims, room: { x, t: Math.max(t, Math.min(room.t, h * 0.2)), b: Math.max(b, Math.min(room.b, h * 0.2)) } };
+      if (res.room.t + res.room.b <= h * 0.55 && x <= w * 0.25) break;
+    }
+    if (ornates.size > 5) ornates.delete(ornates.keys().next().value);
+    ornates.set(key, res);
+    return res;
+  }
 
   function block(s) {
-    const p = pageSize(s), e = edges(s, p), i = inset(s, p);
-    if (i) for (const k of ['l', 't', 'r', 'b']) e[k] += i;
+    const p = pageSize(s), e = edges(s, p), i = inset(s, p, e);
+    if (i) { e.l += i.x; e.r += i.x; e.t += i.t; e.b += i.b; }
     const full = p.w - e.l - e.r;
     const w = full * s.width / 100, free = full - w;
     const x = e.l + (s.align === 'left' ? 0 : s.align === 'right' ? free : free / 2);
@@ -1026,6 +1059,11 @@
   function border(out, s, page, side) {
     const B = bandOf(s, page), x = side.l, y = side.t + (s.heading ? HEADING : 0), w = page.w - side.l - side.r, h = page.h - side.b - y;
     const c1 = s.cBorder, c2 = s.cBorder2, id = s.border;
+    if (ORNATE.list[id]) {
+      const f = ornateFor(s, w, h, B), move = (l) => l.map(([u, v]) => [u + x, v + y]);
+      if (f) for (const p of f.prims) out.push(p.t === 'glyphs' ? { ...p, loops: p.loops.map(move) } : { ...p, pts: move(p.pts) });
+      return;
+    }
     const fill = (pts, c) => out.push({ t: 'poly', fill: c, pts });
     const frame = (d, lw, c) => out.push({ t: 'poly', stroke: c, w: lw, pts: [[x + d, y + d], [x + w - d, y + d], [x + w - d, y + h - d], [x + d, y + h - d]] });
     const sides = [[w, (u, v) => [x + u, y + v]], [h, (u, v) => [x + w - v, y + u]], [w, (u, v) => [x + w - u, y + h - v]], [h, (u, v) => [x + v, y + h - u]]];
@@ -1209,7 +1247,7 @@
   function build(input) {
     const laid = plan(input), { page, s, d, b, m } = laid, side = edges(s, page);
     // Under-sheet: plain black lines, heavy enough to show through good paper on a light box.
-    if (s.under) Object.assign(s, { cMain: '#000000', cLine: '#000000', cSlant: '#000000', cBorder: '#000000', cBorder2: '#000000', strength: 100, weight: 0.35, heading: false });
+    if (s.under) Object.assign(s, { cMain: '#000000', cLine: '#000000', cSlant: '#000000', cBorder: '#000000', cBorder2: ORNATE.list[s.border] ? '#707070' : '#000000', cBorder3: '#999999', cBorder4: '#808080', cBorder5: '#c4c4c4', strength: 100, weight: 0.35, heading: false });
     if (s.strength < 100) for (const k of ['cMain', 'cLine', 'cSlant']) s[k] = fade(s[k], s.strength / 100);
     const out = [];
     const thin = { c: s.cLine, w: s.weight }, strong = { c: s.cMain, w: s.weight * 1.8 };
@@ -1557,6 +1595,8 @@
   // Small picture of a border.
   function borderThumb(id, c1, c2) {
     const out = [], s = { border: id, borderSize: 24, cBorder: c1, cBorder2: c2 }, page = { w: 210, h: 270 };
+    const o = ORNATE.list[id];
+    if (o) { const w = 105, h = 135; ORNATE.draw(out, id, 3, 3, w - 6, h - 6, o.size * 0.85, ORNATE.SETS[o.set]); return toSVG({ page: { w, h }, prims: out }); }
     if (id !== 'none') border(out, { ...s, borderSize: 24 }, { ...page, w: 210, h: 270 }, { l: 14, t: 14, r: 14, b: 14 });
     return toSVG({ page, prims: out }).replace(' role="img" aria-label="Sheet preview"', ' aria-hidden="true"');
   }
@@ -1574,6 +1614,6 @@
   }
 
   const groupOf = (id) => SHAPES[id] || id === 'custom' ? 'shapes' : CURVES.includes(id) ? 'curves' : 'pages';
-  const api = { PAPERS, SHEETS, LAYOUTS, MARGINS, groupOf, marginThumb, BORDERS, FLOWING, borderThumb, toPicture, centreLines, fitText: (s) => placeWords(plan(s)), setMeasurer: (fn) => { measurer = fn; }, setLetterer: (fn) => { letterer = fn; }, trace, setTracer: (fn) => { tracer = fn; }, build, toSVG, toPDF, thumb, logoSVG, pageSize, metrics };
+  const api = { PAPERS, SHEETS, LAYOUTS, MARGINS, groupOf, marginThumb, BORDERS, ORNATE, FLOWING, borderThumb, toPicture, centreLines, fitText: (s) => placeWords(plan(s)), setMeasurer: (fn) => { measurer = fn; }, setLetterer: (fn) => { letterer = fn; }, trace, setTracer: (fn) => { tracer = fn; }, build, toSVG, toPDF, thumb, logoSVG, pageSize, metrics };
   if (typeof module !== 'undefined') module.exports = api; else root.Likhari = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -21,7 +21,7 @@ Print at 100% ("Actual size"), then check the 50 mm ruler at the foot of the pag
 
 - **Text** tab: letters your verse on the page in a font for the script, as a finished piece, pale letters to trace, or small words above each row. It also finds the largest nib that fits. For broad nibs, "Written with my nib and pen angle" finds the centre line of each letter (`centreLines` in `engine.js`) and sweeps your nib along it. Otherwise the thick and thin strokes come from the font.
 - **Stroke drills** layout: model strokes drawn from your nib width, pen angle and slant (`STROKES` in `engine.js`).
-- **Title and name rows** (Text tab): `endRows` in `engine.js`. **Borders** (Look tab): `BORDERS` and `border` in `engine.js`.
+- **Title and name rows** (Text tab): `endRows` in `engine.js`. **Borders** (Look tab): `BORDERS` and `border` in `engine.js` for the simple ones, `borders.js` for the Persian, Islamic, Sikh heritage, flower and peacock ones.
 - **Centre the piece on the page** (Text tab): for the layouts in `FLOWING` in `engine.js`; other layouts keep their fixed shape.
 - **Save picture**: the piece without guidelines, as a PNG (`toPicture` in `engine.js`).
 - **Under-sheet** (Look tab): heavy black lines for a light box, without the footer.
@@ -43,6 +43,7 @@ The app was first called Akhari, so `app.js` still reads data saved under the ol
 ## Files
 
 - `engine.js`: script presets (`SHEETS`), layouts (`LAYOUTS`, `layoutRows`), geometry, SVG and PDF output
+- `borders.js`: ornate borders, all original vector drawings (`list`), and their colour sets (`SETS`)
 - `app.js`: controls, live preview, saved settings
 - `fonts/`: lettering fonts from Google Fonts, each with its SIL Open Font License (`*-OFL.txt`)
 - `style.css`, `index.html`, `logo.svg`: interface and logo
@@ -50,6 +51,7 @@ The app was first called Akhari, so `app.js` still reads data saved under the ol
 To add a lettering font, put the file in `fonts/` and add it to `FONTS` in `app.js`.
 To add a script, add an entry to `SHEETS` in `engine.js` and a sample letter to `GLYPHS` in `app.js`.
 Slant is measured from the baseline, so 90 is upright and 45 leans right.
+To add a border, add an entry to `list` in `borders.js` with a `room` and a `draw` function.
 To add a calligram, add an outline to `SHAPES` and a name to `LAYOUTS`.
 
 ## Licence

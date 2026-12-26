@@ -61,7 +61,7 @@
   const defaults = () => ({
     v: 4, shape: null, shapeName: '',
     paper: 'A4', landscape: false, customW: 200, customH: 200, margin: 15, align: 'center', width: 100, layout: 'full',
-    midline: false, ladder: true, axis: false, showPen: true, penRows: false, under: false, margins: 'even', text: '', textKeep: true, textAs: 'ink', guides: true, textAlign: 'center', textLean: true, penLetters: true, centreUp: true, font: 'auto', cInk: '#1d1d24', pieceTitle: '', titleSize: 1.6, pieceBy: '', bySize: 0.6, border: 'none', borderSize: 8, cBorder: '#8c2f1b', cBorder2: '#c9a24a', textWidth: 100, heading: false, headTitle: '', headDate: '', headNo: '', weight: 0.15, strength: 100,
+    midline: false, ladder: true, axis: false, showPen: true, penRows: false, under: false, margins: 'even', text: '', textKeep: true, textAs: 'ink', guides: true, textAlign: 'center', textLean: true, penLetters: true, centreUp: true, font: 'auto', cInk: '#1d1d24', pieceTitle: '', titleSize: 1.6, pieceBy: '', bySize: 0.6, border: 'none', borderSize: 8, cBorder: '#8c2f1b', cBorder2: '#c9a24a', cBorder3: '#c23a2b', cBorder4: '#3f7d4f', cBorder5: '#2a9d96', textWidth: 100, heading: false, headTitle: '', headDate: '', headNo: '', weight: 0.15, strength: 100,
     cMain: PALETTES.Indigo[0], cLine: PALETTES.Indigo[1], cSlant: PALETTES.Indigo[2], ...preset('italic'),
   });
   let s = defaults();
@@ -142,7 +142,30 @@
 
   for (const [id, name] of [['ink', 'Finished piece'], ['trace', 'Pale, to trace'], ['cue', 'Small words'], ['none', 'Lines only']]) make('#textAs', id, name, () => { s.textAs = id; });
   for (const [id, name] of [['left', 'Left'], ['center', 'Centre'], ['right', 'Right']]) make('#textAlign', id, name, () => { s.textAlign = id; });
-  for (const [id, name] of Object.entries(A.BORDERS)) make('#borders', id, `<span></span>${name}`, () => { s.border = id; });
+  // Borders, in groups. Choosing one brings its own size and colours, which can then be changed.
+  const SIMPLE = ['#8c2f1b', '#c9a24a'], COLOURS = ['cBorder', 'cBorder2', 'cBorder3', 'cBorder4', 'cBorder5'];
+  const useSet = (set) => set.forEach((c, i) => { s[COLOURS[i]] = c; });
+  for (const [id, name] of Object.entries(A.BORDERS)) {
+    const o = A.ORNATE.list[id], group = o ? o.group : 'Simple', box = 'borders-' + group.replace(/ /g, '');
+    if (!document.getElementById(box)) $('#borders').insertAdjacentHTML('beforeend', `<h2>${group}</h2><div class="thumbs" id="${box}"></div>`);
+    make('#' + box, id, `<img alt="" width="54" height="69">${name}`, () => {
+      if (s.border === id) return;
+      s.border = id;
+      if (id !== 'none') { s.borderSize = o ? o.size : 8; useSet(o ? A.ORNATE.SETS[o.set] : SIMPLE); }
+    });
+  }
+  for (const [id, name] of Object.entries({ persian: 'Persian', lapis: 'Blue and gold', rose: 'Rose', inlay: 'Marble inlay', peacock: 'Peacock', earth: 'Earth' })) {
+    const set = A.ORNATE.SETS[id];
+    make('#borderSets', id, `<span class="dots">${set.map((c) => `<i style="background:${c}"></i>`).join('')}</span>${name}`, () => useSet(set));
+  }
+  // The small pictures are drawn one at a time once the page is up, so they never hold it back.
+  const pictures = [...document.querySelectorAll('#borders [data-id]')];
+  (function next() {
+    const b = pictures.shift();
+    if (!b) return;
+    b.querySelector('img').src = URL.createObjectURL(new Blob([A.borderThumb(b.dataset.id, ...SIMPLE)], { type: 'image/svg+xml' }));
+    setTimeout(next, 30);
+  })();
   for (const [v, name] of [[20, 'Very faint'], [45, 'Faint'], [100, 'Normal']]) make('#strengths', v, name, () => { s.strength = v; });
 
   const press = (box, id) => document.querySelectorAll(box + ' [data-id]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === String(id))));
@@ -491,7 +514,8 @@
     $('#preview').innerHTML = A.toSVG(doc);
     $('#penHint').textContent = (doc.pen || doc.bare ? '' : doc.framed ? 'The mark and the nib ladder are left off when the page has a border. ' : 'Set the page margin to 9 mm or more to see this mark. ') + 'Use a minus angle if your nib edge leans the other way.';
     press('#margins', s.margins); press('#borders', s.border);
-    document.querySelectorAll('#borders [data-id]').forEach((b) => { b.firstElementChild.innerHTML = A.borderThumb(b.dataset.id, s.cBorder, s.cBorder2); });
+    document.querySelectorAll('[data-ornate]').forEach((e) => { e.hidden = !has(A.ORNATE.list, s.border); });
+    press('#borderSets', Object.keys(A.ORNATE.SETS).find((k) => A.ORNATE.SETS[k].every((c, i) => c === s[COLOURS[i]])));
     $('#borderBody').hidden = s.border === 'none';
     $('#borderOut').textContent = s.borderSize + ' mm';
     for (const [k, role] of [['title', 'title'], ['by', 'by']]) {
